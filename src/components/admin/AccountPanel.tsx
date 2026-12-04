@@ -118,8 +118,8 @@ export function AccountPanel({ uiLang, notify }: { uiLang: UiLang; notify: (kind
         </ul>
         <form onSubmit={addAdmin} className="adm-grid" style={{ marginTop: 8 }}>
           <label className="adm-setting">
-            <span>{ui.email}</span>
-            <input type="email" autoComplete="off" value={add.email} onChange={(e) => setAdd({ ...add, email: e.target.value })} required />
+            <span>{ui.username}</span>
+            <input type="text" autoCapitalize="none" spellCheck={false} autoComplete="off" value={add.email} onChange={(e) => setAdd({ ...add, email: e.target.value })} required />
           </label>
           <label className="adm-setting">
             <span>{ui.password}</span>

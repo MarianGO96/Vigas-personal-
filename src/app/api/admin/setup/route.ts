@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   }
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "bad_email" }, 400);
+  if (!/^[a-z0-9][a-z0-9._@-]{2,63}$/.test(email)) return json({ error: "bad_email" }, 400);
   const problem = passwordProblem(password);
   if (problem) return json({ error: problem }, 400);
 

@@ -203,8 +203,8 @@ export function AdminApp() {
             <h1>{ui.loginTitle}</h1>
             <p className="adm-muted">{ui.loginLead}</p>
             <label>
-              <span>{ui.email}</span>
-              <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <span>{ui.username}</span>
+              <input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required />
             </label>
             <label>
               <span>{ui.password}</span>
@@ -231,8 +231,8 @@ export function AdminApp() {
               <input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} required />
             </label>
             <label>
-              <span>{ui.email}</span>
-              <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <span>{ui.username}</span>
+              <input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required />
             </label>
             <label>
               <span>{ui.newPassword}</span>
