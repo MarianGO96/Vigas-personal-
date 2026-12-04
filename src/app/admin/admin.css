@@ -185,3 +185,13 @@ em.ok{background:var(--ok-soft);color:var(--ok)}
 
 /* no blue flash on tap (phones) */
 html{-webkit-tap-highlight-color:transparent}
+
+/* account section */
+.adm-users{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.adm-users li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.adm-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold-2);font-weight:700;flex:none}
+.adm-user-mail{flex:1;min-width:0;display:grid}
+.adm-user-mail b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy)}
+.adm-user-mail small{color:var(--muted);font-size:12.5px}
+.adm-form small{font-weight:400}
+.adm-setting{align-content:start}

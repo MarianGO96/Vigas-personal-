@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_TOTAL = 4 * 1024 * 1024; // Vercel functions accept ~4.5 MB per request
+const MAX_TOTAL = 4 * 1024 * 1024; // stay under the ~4.5 MB request limit common on hosts
 const FILE_FIELDS: Record<string, string[]> = {
   cv: ["pdf", "doc", "docx"],
   extra: ["pdf", "doc", "docx", "jpg", "jpeg", "png"],

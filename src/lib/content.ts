@@ -24,7 +24,7 @@ export type Content = {
 
 export const DEFAULT_CONTENT = defaults as unknown as Content;
 export const CONTENT_TAG = "site-content";
-/** Dev-only demo storage used when Supabase is not configured (see /api/dev-content). */
+/** Dev-only demo storage used when no database is configured (see /api/dev-content). */
 export const LOCAL_CONTENT_FILE = ".local-content.json";
 
 function isFilled(v: unknown): boolean {
@@ -34,7 +34,7 @@ function isFilled(v: unknown): boolean {
 }
 
 /**
- * Overlay what is stored in Supabase on top of the built-in texts.
+ * Overlay what is stored in the database on top of the built-in texts.
  * A text saved as empty stays empty, so the site shows the German text instead (see makeT).
  * Company settings left empty keep their default, so phone or images never disappear.
  */

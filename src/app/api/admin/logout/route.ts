@@ -1,0 +1,10 @@
+import { clearSessionCookie } from "@/lib/auth";
+import { json } from "@/lib/admin-api";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST() {
+  clearSessionCookie();
+  return json({ ok: true });
+}

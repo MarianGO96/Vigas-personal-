@@ -1,10 +1,7 @@
 // Security headers, in the same style as the other client sites.
 // - fonts are self-hosted by next/font → font-src 'self'
-// - texts and images come from Supabase (public read, admin write) → connect-src / img-src
+// - texts, photos and the admin API all live on this site (MySQL behind it) → everything 'self'
 // - Next.js hydration needs inline bootstrap scripts; dev mode also needs 'unsafe-eval'
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl).origin : "";
-
 const scriptSrc =
   process.env.NODE_ENV === "development"
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
@@ -14,9 +11,9 @@ const csp = [
   "default-src 'self'",
   scriptSrc,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
+  "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${supabaseOrigin}`.trim(),
+  "connect-src 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -28,6 +25,8 @@ const csp = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // mysql2 must stay a plain Node dependency (not bundled) in route handlers and server components
+  experimental: { serverComponentsExternalPackages: ["mysql2"] },
   async headers() {
     return [
       {

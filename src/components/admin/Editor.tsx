@@ -6,6 +6,7 @@ import { locales, localeNames, type Locale } from "@/lib/i18n";
 import { SECTIONS, type FieldDef, type ImageDef, type SectionDef, type UiLang } from "./schema";
 import { UI, type UiKey } from "./ui-text";
 import type { ContentStore } from "./store";
+import { AccountPanel } from "./AccountPanel";
 
 type Props = { store: ContentStore; uiLang: UiLang; setUiLang: (l: UiLang) => void; onLogout?: () => void };
 type Toast = { kind: "ok" | "err" | "info"; text: string } | null;
@@ -413,6 +414,13 @@ export function Editor({ store, uiLang, setUiLang, onLogout }: Props) {
                   </div>
                 </div>
               )}
+
+              {section.account &&
+                (store.demo ? (
+                  <p className="adm-hint">{ui.demoMode}</p>
+                ) : (
+                  <AccountPanel uiLang={uiLang} notify={(kind, text) => showToast({ kind, text })} />
+                ))}
 
               {section.images && (
                 <div className="adm-images">

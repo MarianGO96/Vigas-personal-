@@ -3,9 +3,10 @@
 The website for VIGAS Personal GmbH (Groß-Umstadt), a temporary-staffing and recruitment company, in 4 languages (DE / RO / RU / EN), with an editing panel for all texts and photos.
 
 - **Stack:** Next.js 14 (App Router) + React 18, plain CSS (`src/app/globals.css`); fonts are self-hosted through `next/font`.
-- **Texts and photos:** Supabase (Frankfurt region). The built-in texts in `src/content/defaults.json` are the starting point, and also the fallback if Supabase can't be reached.
+- **Texts, photos, admins:** the hosting's **MySQL** database (GoDaddy app → Hosted Database). The tables are created automatically on first start (`db/schema.sql` if you want to create them by hand). The built-in texts in `src/content/defaults.json` are the starting point, and the fallback if the database is unreachable.
+- **Panel login:** own accounts in MySQL (scrypt-hashed passwords, signed `HttpOnly` + `SameSite=Strict` cookie, 12 h sessions, brute-force brake).
 - **Form:** `/api/contact` sends an email with the attachments over SMTP. Nothing personal is stored.
-- **Hosting:** Vercel (`fra1` region). A daily cron job keeps the free Supabase project awake.
+- **Hosting:** any Node.js host (GoDaddy Node.js app). Requires Node ≥ 18.18.
 - **Design:** the prototype the client approved is in `design/prototype.html`.
 
 ## Structure
@@ -14,43 +15,47 @@ The website for VIGAS Personal GmbH (Groß-Umstadt), a temporary-staffing and re
 | --- | --- |
 | `/de`, `/ro`, `/ru`, `/en` | The site. `/` redirects based on the browser's language (and then a `lang` cookie). |
 | `/{lang}/impressum`, `/{lang}/datenschutz` | Legal pages, edited from the panel |
-| `/admin` | Editing panel (Supabase login) |
+| `/admin` | Editing panel (email + password) |
+| `/api/admin/*` | Panel API: login, setup, content, photo upload, accounts |
+| `/api/images/{id}` | Photos uploaded from the panel (stored in MySQL) |
 | `src/content/defaults.json` | All built-in texts for the 4 languages + company details |
 | `src/components/admin/schema.ts` | What the panel shows: sections, fields, labels (RO/DE) |
-| `supabase/schema.sql` | Tables, access rules (RLS) and the photo bucket |
+| `db/schema.sql` | MySQL tables (optional; created automatically) |
 
 ## Local setup
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the values (see below)
+cp .env.example .env.local   # fill in what you need (see below)
 npm run dev                  # http://localhost:3000
 ```
 
-Without Supabase the site runs with the built-in texts. Without SMTP the form replies "not configured" and sends nothing.
+- **Without a database** the site runs with the built-in texts, and `/admin` starts in **demo mode**: it saves to `.local-content.json` and asks for `ADMIN_DEMO_PASSWORD`. The demo mode is switched off in production.
+- **With a database** (`DB_*` filled in), everything works as in production.
+- **Without SMTP** the form replies "not configured" and sends nothing.
 
-**Panel demo mode (local only):** with `npm run dev` and no Supabase, `/admin` saves to `.local-content.json` and asks for the password in `ADMIN_DEMO_PASSWORD` (`.env.local`). Without that password set, the panel won't open. In production this mode is switched off, and the panel only accepts Supabase accounts (email + password) listed in `admins`.
+## Going live on GoDaddy (Node.js app)
 
-## Supabase setup (once)
+1. **Connect the code:** app → Settings → Integrations → GitHub → this repository, branch `main`.
+2. **Build and start commands** (if the app asks): build `npm ci && npm run build`, start `npm start`. Next.js reads the port from `PORT`.
+3. **Secrets** (app → Settings → Secrets):
 
-1. Create a project at supabase.com, region **Frankfurt (eu-central-1)**.
-2. SQL Editor → paste and run `supabase/schema.sql`.
-3. Authentication → Providers → Email: **turn off "Allow new users to sign up"** (only invited people should get in).
-   In Authentication → Policies (or Password settings), set a minimum password length of **12 characters** with letters and digits.
-4. Authentication → URL Configuration: Site URL = the site's domain, and add `https://DOMAIN/admin` to Redirect URLs (needed for password reset).
-5. Authentication → Users → **Add user** (email + password) for each person who edits.
-6. Copy their UUID and run in SQL Editor: `insert into public.admins (user_id) values ('UUID');`
-7. Settings → API: copy the `Project URL` and the `anon public` key into `.env.local` / Vercel.
+   | Name | Value |
+   | --- | --- |
+   | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | from Settings → Hosted Database → Open database guide |
+   | `SESSION_SECRET` | random, at least 32 characters (changing it logs everyone out) |
+   | `ADMIN_SETUP_TOKEN` | secret code, at least 12 characters: creates the first admin and resets forgotten passwords |
+   | `NEXT_PUBLIC_SITE_URL` | `https://www.vigas-personal.de` (redeploy after changing it) |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_TO` | the mailbox that sends the form |
 
-On the first save the panel creates the `main` row with all texts. Until then the site shows the built-in texts.
+4. **Deploy**, then open `https://DOMAIN/admin`. The first screen asks for `ADMIN_SETUP_TOKEN`, your email and a password, and creates the first admin.
+5. In the panel, under **Cont și administratori**, add the other admins (e.g. Vitalie).
+6. **Domain:** app → Settings → Domains → add `vigas-personal.de` and `www.vigas-personal.de`.
+7. **Test the form** with a real CV.
 
-## Vercel
+Attachments: at most **4 MB** in total per message (kept below the ~4.5 MB request limit common on hosts). The form checks this and shows the error in the visitor's language.
 
-Environment variables (Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_TO`, `CRON_SECRET`.
-
-- After changing `NEXT_PUBLIC_*` → **redeploy** (those values are baked into the build).
-- The cron job in `vercel.json` calls `/api/keepalive` daily. Vercel sends `CRON_SECRET` automatically as a Bearer token.
-- Attachments: at most **4 MB** in total per message (Vercel's request limit is ~4.5 MB). The form checks this and shows the error in the visitor's language.
+**Forgot the password?** On the login screen, "Ai uitat parola?" sets a new password for any admin email, with `ADMIN_SETUP_TOKEN`.
 
 ## How the panel works
 
@@ -59,13 +64,13 @@ Environment variables (Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_
 - A field cleared in RO/RU/EN shows the **German** text on the site.
 - Hero title, line 2: the word between `*asterisks*` turns gold.
 - Legal pages: `## Heading` on its own line, a blank line starts a new paragraph, and `> text` is a highlighted note. In other languages the German version is shown if none is filled in.
-- **Salvează** (or Ctrl/⌘+S) saves to Supabase and refreshes the site straight away (`/api/revalidate`).
-- New photos go to the `site-images` bucket and appear on the site after **Salvează**.
+- **Salvează** (or Ctrl/⌘+S) saves to MySQL and refreshes the site straight away.
+- New photos are stored in the database and appear on the site after **Salvează**.
 
 ## Before launch (open items)
 
-- [ ] Domain + mailbox (e.g. `info@vigas-personal.de`) → SMTP credentials in Vercel; test the form for real.
+- [ ] Domain + mailbox (e.g. `info@vigas-personal.de`) → SMTP values in Secrets; test the form for real.
 - [ ] Impressum: HRB number, registry court, VAT ID, AÜG permit (marked `[…]` in the text).
-- [ ] Datenschutz: legal review, retention periods, data processing agreements with Vercel and Supabase.
-- [ ] Have the company confirm the promises on the site (permanent contracts, holiday/Christmas pay, pension, Equal Pay) and whether support is offered in Russian too.
+- [ ] Datenschutz: legal review, retention periods, data processing agreement with the host. Fill in the server location in the "Hosting" paragraph.
+- [ ] Have the company confirm the promises on the site (permanent contracts, holiday/Christmas pay, pension) and whether support is offered in Russian too.
 - [ ] Own photos (optional): the FAQ photo comes from Unsplash (free license). The hero photo was provided by the client.

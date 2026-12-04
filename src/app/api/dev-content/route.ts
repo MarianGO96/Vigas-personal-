@@ -4,16 +4,17 @@ import path from "node:path";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { CONTENT_TAG, LOCAL_CONTENT_FILE } from "@/lib/content";
+import { dbConfigured } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Local demo storage for the admin panel. Only answers in `next dev` when Supabase is not configured,
+ * Local demo storage for the admin panel. Only answers in `next dev` when no database is configured,
  * and only with the password from ADMIN_DEMO_PASSWORD (.env.local).
  */
 function enabled() {
-  return process.env.NODE_ENV === "development" && !process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return process.env.NODE_ENV === "development" && !dbConfigured();
 }
 
 const digest = (s: string) => createHash("sha256").update(s).digest();

@@ -16,6 +16,7 @@ export type SectionDef = {
   fields?: FieldDef[];
   settings?: SettingDef[];
   images?: ImageDef[];
+  account?: boolean;
 };
 
 const f = (key: string, ro: string, de: string, type: FieldType = "text", hint?: L): FieldDef => ({ key, label: [ro, de], type, hint });
@@ -302,5 +303,12 @@ export const SECTIONS: SectionDef[] = [
       { key: "heroImage", label: ["Poza mare de sus", "Großes Bild oben"], hint: ["Orizontală, ideal 1920×1080. Oamenii să fie în dreapta: stânga e acoperită de text.", "Querformat, ideal 1920×1080. Personen rechts im Bild – links liegt der Text."] },
       { key: "faqImage", label: ["Poza de la întrebări frecvente", "Bild bei den häufigen Fragen"], hint: ["Orizontală 3:2, ideal 1200×800.", "Querformat 3:2, ideal 1200×800."] },
     ],
+  },
+  {
+    id: "account",
+    icon: "i-user",
+    title: ["Cont și administratori", "Konto und Administratoren"],
+    intro: ["Schimbă-ți parola și gestionează cine are acces la panou.", "Passwort ändern und festlegen, wer Zugriff hat."],
+    account: true,
   },
 ];
